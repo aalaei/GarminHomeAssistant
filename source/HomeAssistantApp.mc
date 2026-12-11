@@ -39,7 +39,7 @@ class HomeAssistantApp extends Application.AppBase {
     private var mGlanceTimer    as Timer.Timer?;
     private var mUpdateTimer    as Timer.Timer?;
     // Array initialised by onReturnFetchMenuConfig()
-    private var mItemsToUpdate  as Lang.Array<HomeAssistantToggleMenuItem or HomeAssistantTapMenuItem or HomeAssistantGroupMenuItem or HomeAssistantNumericMenuItem or HomeAssistantSelectMenuItem>?;
+    private var mItemsToUpdate  as Lang.Array<HomeAssistantToggleMenuItem or HomeAssistantTapMenuItem or HomeAssistantGroupMenuItem or HomeAssistantNumericMenuItem or HomeAssistantSelectMenuItem or HomeAssistantLightMenuItem>?;
     private var mIsApp          as Lang.Boolean     = false; // Or Widget
     private var mUpdating       as Lang.Boolean     = false; // Don't start a second chain of updates
     private var mTemplates      as Lang.Dictionary? = null;  // Cache of compiled templates
@@ -674,6 +674,12 @@ class HomeAssistantApp extends Application.AppBase {
                                     }
                                 }
                             }
+                            if (($ has :HomeAssistantLightMenuItem) && (item instanceof HomeAssistantLightMenuItem)) {
+                                var li = item as HomeAssistantLightMenuItem;
+                                if (li has :updateLight) {
+                                    li.updateLight(data[i.toString() + "l"]);
+                                }
+                            }
                         }
                         if (Settings.getMenuCheck() && Settings.getCacheConfig() && !mIsCacheChecked) {
                             // We are caching the menu configuration, so let's fetch it and check if its been updated.
@@ -778,6 +784,12 @@ class HomeAssistantApp extends Application.AppBase {
                                 if (optTpl != null) {
                                     mTemplates[i.toString() + "o"] = { "template" => optTpl };
                                 }
+                            }
+                        }
+                        if (($ has :HomeAssistantLightMenuItem) && (item instanceof HomeAssistantLightMenuItem)) {
+                            var li = item as HomeAssistantLightMenuItem;
+                            if (li has :getLightTemplate) {
+                                mTemplates[i.toString() + "l"] = { "template" => li.getLightTemplate() };
                             }
                         }
                     }
